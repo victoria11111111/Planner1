@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Планнер" />
+  <meta name="theme-color" content="#0f0f1a" />
+  <title>✨ Мой Планнер</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Nunito', 'Segoe UI', sans-serif; background: #0f0f1a; color: #fff; min-height: 100vh; overflow-x: hidden; }
+    #bg { position: fixed; inset: 0; background: radial-gradient(ellipse at 20% 20%, #ff6b9d33 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, #4d96ff33 0%, transparent 50%), radial-gradient(ellipse at 50% 50%, #c77dff22 0%, transparent 70%); pointer-events: none; z-index: 0; }
+    #app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding-bottom: 80px; }
+
+    /* HEADER */
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 12px; border-bottom: 1px solid #ffffff15; }
+    .logo { font-size: 22px; font-weight: 800; background: linear-gradient(135deg, #FF6B9D, #C77DFF, #4D96FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .date-label { font-size: 12px; color: #ffffff60; margin-top: 2px; text-transform: capitalize; }
+
+    /* NAV */
+    .nav { display: flex; position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #1a1a2e; border-top: 1px solid #ffffff20; z-index: 100; }
+    .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 0 16px; background: none; border: none; cursor: pointer; color: #ffffff50; font-size: 10px; font-family: inherit; transition: all .2s; gap: 2px; }
+    .nav-btn .icon { font-size: 20px; }
+    .nav-btn.active { color: #fff; background: #ffffff10; }
+
+    /* CONTENT */
+    .content { padding: 16px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .section-title { font-size: 20px; font-weight: 800; }
+    .section-sub { font-size: 12px; color: #ffffff50; margin-top: 2px; }
+    .add-btn { padding: 8px 14px; border-radius: 20px; border: none; cursor: pointer; color: #fff; font-weight: 700; font-size: 13px; font-family: inherit; }
+
+    /* CARDS */
+    .card { background: #ffffff0d; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid #ffffff10; display: flex; align-items: center; gap: 12px; }
+    .checkbox { width: 24px; height: 24px; border-radius: 8px; border: 2px solid; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: all .2s; font-size: 14px; }
+    .task-title { color: #fff; font-weight: 600; font-size: 15px; }
+    .task-meta { color: #ffffff60; font-size: 12px; margin-top: 3px; }
+    .badge { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .del-btn { background: none; border: none; color: #ffffff30; font-size: 22px; cursor: pointer; line-height: 1; padding: 0 4px; flex-shrink: 0; }
+
+    /* PROGRESS */
+    .progress-bar { height: 6px; background: #ffffff15; border-radius: 99px; margin-top: 12px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width .4s ease; }
+
+    /* HABIT */
+    .habit-card { display: flex; align-items: center; gap: 12px; background: #ffffff0d; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; border: 2px solid; }
+    .habit-dot { width: 12px; height: 12px; border-radius: 99px; flex-shrink: 0; }
+    .streak { font-size: 12px; color: #FF9F43; margin-top: 3px; font-weight: 700; }
+    .done-btn { padding: 6px 14px; border-radius: 20px; border: 2px solid; cursor: pointer; font-weight: 700; font-size: 12px; transition: all .2s; font-family: inherit; white-space: nowrap; }
+
+    /* GOAL */
+    .goal-card { background: #ffffff0d; border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid #ffffff10; }
+    .goal-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; }
+    .progress-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .p-btn { padding: 5px 12px; border-radius: 20px; background: #ffffff15; border: none; color: #fff; font-size: 12px; cursor: pointer; font-family: inherit; }
+
+    /* PROJECT */
+    .project-card { background: #ffffff0d; border-radius: 14px; padding: 14px 14px 14px 18px; margin-bottom: 10px; border: 1px solid #ffffff10; border-left: 4px solid; }
+
+    /* NOTES */
+    .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .note-card { border-radius: 14px; padding: 14px; border: 1.5px solid; position: relative; }
+    .note-title { color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 6px; word-break: break-word; }
+    .note-body { color: #ffffffcc; font-size: 13px; line-height: 1.5; word-break: break-word; }
+    .note-meta { color: #ffffff50; font-size: 11px; margin-top: 10px; }
+
+    /* EMPTY */
+    .empty { text-align: center; padding: 40px 20px; color: #ffffff40; }
+    .empty-emoji { font-size: 40px; }
+    .empty-text { margin-top: 10px; font-size: 14px; }
+
+    /* MODAL */
+    .overlay { position: fixed; inset: 0; background: #000000bb; z-index: 200; display: flex; align-items: flex-end; justify-content: center; }
+    .modal { background: #1a1a2e; border-radius: 24px 24px 0 0; padding: 24px 20px 40px; width: 100%; max-width: 480px; border: 1px solid #ffffff20; }
+    .modal-title { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px; }
+    .input { width: 100%; background: #ffffff10; border: 1px solid #ffffff20; border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 15px; font-family: inherit; margin-bottom: 10px; display: block; }
+    textarea.input { resize: none; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .p-chip { padding: 7px 12px; border-radius: 20px; border: none; cursor: pointer; font-weight: 700; font-size: 12px; font-family: inherit; }
+    .color-dot { width: 32px; height: 32px; border-radius: 99px; border: 2px solid transparent; cursor: pointer; }
+    .cancel-btn { flex: 1; padding: 13px; border-radius: 14px; background: #ffffff15; border: none; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+    .save-btn { flex: 2; padding: 13px; border-radius: 14px; background: linear-gradient(135deg, #FF6B9D, #C77DFF); border: none; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; font-family: inherit; }
+
+    .flex { display: flex; }
+    .flex1 { flex: 1; }
+    input[type="date"], input[type="time"] { color-scheme: dark; }
+  </style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="app">
+  <div class="header">
+    <div>
+      <div class="logo">✨ Мой Планнер</div>
+      <div class="date-label" id="date-label"></div>
+    </div>
+    <div style="font-size:22px">🌤☕</div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="day"><span class="icon">📅</span>День</button>
+    <button class="nav-btn" data-tab="habits"><span class="icon">🔥</span>Привычки</button>
+    <button class="nav-btn" data-tab="goals"><span class="icon">🎯</span>Цели</button>
+    <button class="nav-btn" data-tab="projects"><span class="icon">🚀</span>Проекты</button>
+    <button class="nav-btn" data-tab="notes"><span class="icon">📝</span>Заметки</button>
+  </nav>
+  <div class="content" id="content"></div>
+</div>
+<div class="overlay" id="modal" style="display:none"></div>
+
+<script>
+const COLORS = { pink:"#FF6B9D", orange:"#FF9F43", yellow:"#FFD93D", green:"#6BCB77", blue:"#4D96FF", purple:"#C77DFF", teal:"#4CC9F0" };
+const PRIORITY_COLORS = { high:"#FF6B9D", medium:"#FF9F43", low:"#4D96FF" };
+const PRIORITY_LABELS = { high:"🔴 Высокий", medium:"🟡 Средний", low:"🔵 Низкий" };
+
+let state = {
+  tab: "day",
+  tasks: load("tasks", []),
+  habits: load("habits", []),
+  goals: load("goals", []),
+  projects: load("projects", []),
+  notes: load("notes", []),
+};
+
+function load(k, d) { try { return JSON.parse(localStorage.getItem("planner_"+k)) || d; } catch { return d; } }
+function save(k, v) { try { localStorage.setItem("planner_"+k, JSON.stringify(v)); } catch {} }
+function today() { return new Date().toISOString().split("T")[0]; }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+function setTab(t) {
+  state.tab = t;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  render();
+}
+
+function render() {
+  const c = document.getElementById("content");
+  const t = state.tab;
+  if (t === "day") c.innerHTML = renderDay();
+  else if (t === "habits") c.innerHTML = renderHabits();
+  else if (t === "goals") c.innerHTML = renderGoals();
+  else if (t === "projects") c.innerHTML = renderProjects();
+  else if (t === "notes") c.innerHTML = renderNotes();
+  bindEvents();
+}
+
+// ── DAY ──
+function renderDay() {
+  const todayTasks = state.tasks.filter(t => t.date === today());
+  const done = todayTasks.filter(t => t.done).length;
+  const pct = todayTasks.length ? (done / todayTasks.length * 100) : 0;
+  let html = sectionHeader("Задачи на сегодня", `${done}/${todayTasks.length} выполнено`, COLORS.pink, "openModal('task')");
+  if (!todayTasks.length) html += empty("📭", "Нет задач на сегодня");
+  todayTasks.forEach(task => {
+    const pc = PRIORITY_COLORS[task.priority] || COLORS.pink;
+    html += `<div class="card">
+      <div class="checkbox" style="background:${task.done ? pc : 'transparent'};border-color:${pc}" onclick="toggleTask('${task.id}')">${task.done ? "✓" : ""}</div>
+      <div class="flex1">
+        <div class="task-title" style="${task.done ? 'text-decoration:line-through;opacity:.5' : ''}">${esc(task.title)}</div>
+        ${task.time ? `<div class="task-meta">🕐 ${task.time}</div>` : ""}
+      </div>
+      <span class="badge" style="background:${pc}22;color:${pc}">${{high:"🔴",medium:"🟡",low:"🔵"}[task.priority]}</span>
+      <button class="del-btn" onclick="removeItem('tasks','${task.id}')">×</button>
+    </div>`;
+  });
+  if (todayTasks.length) html += `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,${COLORS.pink},${COLORS.orange})"></div></div>`;
+  return html;
+}
+
+// ── HABITS ──
+function renderHabits() {
+  let html = sectionHeader("Трекер привычек", "Сегодня", COLORS.orange, "openModal('habit')");
+  if (!state.habits.length) html += empty("🌱", "Добавьте свою первую привычку!");
+  state.habits.forEach(h => {
+    const doneToday = (h.doneOn||[]).includes(today());
+    const s = streak(h);
+    const c = h.color || COLORS.orange;
+    html += `<div class="habit-card" style="border-color:${c}">
+      <div class="habit-dot" style="background:${c}"></div>
+      <div class="flex1">
+        <div class="task-title">${esc(h.emoji||"⭐")} ${esc(h.title)}</div>
+        ${s > 0 ? `<div class="streak">🔥 ${s} дн. подряд</div>` : ""}
+      </div>
+      <button class="done-btn" style="background:${doneToday?c:'transparent'};color:${doneToday?'#fff':c};border-color:${c}" onclick="toggleHabit('${h.id}')">${doneToday?"✓ Готово":"Отметить"}</button>
+      <button class="del-btn" onclick="removeItem('habits','${h.id}')">×</button>
+    </div>`;
+  });
+  return html;
+}
+
+function streak(h) {
+  let s = 0; const d = new Date();
+  while(true) { const ds = d.toISOString().split("T")[0]; if((h.doneOn||[]).includes(ds)){s++;d.setDate(d.getDate()-1);}else break; }
+  return s;
+}
+
+// ── GOALS ──
+function renderGoals() {
+  let html = sectionHeader("Мои цели", `${state.goals.length} целей`, COLORS.purple, "openModal('goal')");
+  if (!state.goals.length) html += empty("🎯", "Ставьте цели — достигайте их!");
+  state.goals.forEach(g => {
+    const p = g.progress || 0;
+    html += `<div class="goal-card">
+      <div class="goal-top">
+        <div class="flex1">
+          <div class="task-title">${esc(g.title)}</div>
+          ${g.deadline ? `<div class="task-meta">📅 до ${g.deadline}</div>` : ""}
+        </div>
+        <div class="flex" style="align-items:center;gap:8px">
+          <span class="badge" style="background:${COLORS.purple}22;color:${COLORS.purple}">${p}%</span>
+          <button class="del-btn" onclick="removeItem('goals','${g.id}')">×</button>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${p}%;background:linear-gradient(90deg,${COLORS.purple},${COLORS.teal})"></div></div>
+      <div class="progress-btns">
+        <button class="p-btn" onclick="addProgress('${g.id}',10)">+10%</button>
+        <button class="p-btn" onclick="addProgress('${g.id}',25)">+25%</button>
+        <button class="p-btn" onclick="addProgress('${g.id}',50)">+50%</button>
+        <button class="p-btn" style="color:#ff6b9d" onclick="addProgress('${g.id}',-999)">Сброс</button>
+      </div>
+    </div>`;
+  });
+  return html;
+}
+
+// ── PROJECTS ──
+function renderProjects() {
+  const active = state.projects.filter(p=>!p.done).length;
+  let html = sectionHeader("Проекты", `${active} активных`, COLORS.teal, "openModal('project')");
+  if (!state.projects.length) html += empty("🚀", "Добавьте первый проект!");
+  state.projects.forEach(p => {
+    const c = p.color || COLORS.teal;
+    html += `<div class="project-card" style="border-left-color:${c};opacity:${p.done?.6:1}">
+      <div class="goal-top">
+        <div class="flex1">
+          <div class="task-title" style="${p.done?'text-decoration:line-through':''}">${esc(p.title)}</div>
+          ${p.deadline ? `<div class="task-meta">⏰ Дедлайн: ${p.deadline}</div>` : ""}
+          ${p.desc ? `<div class="task-meta" style="margin-top:4px">${esc(p.desc)}</div>` : ""}
+        </div>
+        <div class="flex" style="gap:6px;flex-shrink:0">
+          <button class="done-btn" style="background:${p.done?COLORS.green:'transparent'};color:${p.done?'#fff':COLORS.green};border-color:${COLORS.green};font-size:12px" onclick="toggleProject('${p.id}')">${p.done?"✓ Готово":"В работе"}</button>
+          <button class="del-btn" onclick="removeItem('projects','${p.id}')">×</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  return html;
+}
+
+// ── NOTES ──
+function renderNotes() {
+  let html = sectionHeader("Заметки", `${state.notes.length} записей`, COLORS.yellow, "openModal('note')");
+  if (!state.notes.length) html += empty("📓", "Записывайте всё важное здесь");
+  else {
+    html += '<div class="notes-grid">';
+    state.notes.forEach(n => {
+      const c = n.color || COLORS.yellow;
+      html += `<div class="note-card" style="background:${c}22;border-color:${c}">
+        <div class="note-title">${esc(n.title)}</div>
+        <div class="note-body">${esc(n.body)}</div>
+        <div class="note-meta">${new Date(n.createdAt).toLocaleDateString("ru-RU")}</div>
+        <button class="del-btn" style="position:absolute;top:8px;right:8px" onclick="removeItem('notes','${n.id}')">×</button>
+      </div>`;
+    });
+    html += '</div>';
+  }
+  return html;
+}
+
+// ── HELPERS ──
+function sectionHeader(title, sub, color, onclick) {
+  return `<div class="section-header">
+    <div><div class="section-title" style="color:${color}">${title}</div><div class="section-sub">${sub}</div></div>
+    <button class="add-btn" style="background:${color}" onclick="${onclick}">+ Добавить</button>
+  </div>`;
+}
+function empty(emoji, text) {
+  return `<div class="empty"><div class="empty-emoji">${emoji}</div><div class="empty-text">${text}</div></div>`;
+}
+function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+// ── ACTIONS ──
+function toggleTask(id) {
+  state.tasks = state.tasks.map(t => t.id===id ? {...t, done:!t.done} : t);
+  save("tasks", state.tasks); render();
+}
+function toggleHabit(id) {
+  state.habits = state.habits.map(h => {
+    if (h.id!==id) return h;
+    const done = h.doneOn||[];
+    return done.includes(today()) ? {...h, doneOn:done.filter(d=>d!==today())} : {...h, doneOn:[...done, today()]};
+  });
+  save("habits", state.habits); render();
+}
+function toggleProject(id) {
+  state.projects = state.projects.map(p => p.id===id ? {...p, done:!p.done} : p);
+  save("projects", state.projects); render();
+}
+function addProgress(id, v) {
+  state.goals = state.goals.map(g => {
+    if (g.id!==id) return g;
+    const np = v===-999 ? 0 : Math.min(100, Math.max(0, (g.progress||0)+v));
+    return {...g, progress:np};
+  });
+  save("goals", state.goals); render();
+}
+function removeItem(key, id) {
+  state[key] = state[key].filter(x => x.id!==id);
+  save(key, state[key]); render();
+}
+
+// ── MODAL ──
+function openModal(type) {
+  const titles = { task:"📅 Новая задача", habit:"🔥 Новая привычка", goal:"🎯 Новая цель", project:"🚀 Новый проект", note:"📝 Новая заметка" };
+  const colorOpts = Object.values(COLORS).map(c => `<button class="color-dot" style="background:${c}" data-color="${c}" onclick="pickColor(this,'${c}')"></button>`).join("");
+  const noteColorOpts = [COLORS.yellow,COLORS.pink,COLORS.green,COLORS.teal,COLORS.blue,COLORS.purple].map(c => `<button class="color-dot" style="background:${c}55;border:2px solid ${c}" data-color="${c}" onclick="pickColor(this,'${c}')"></button>`).join("");
+
+  let body = `<input class="input" id="m-title" placeholder="Название *" />`;
+  if (type==="task") body += `
+    <input class="input" id="m-date" type="date" value="${today()}" />
+    <input class="input" id="m-time" type="time" />
+    <div class="row" id="priority-row">
+      ${Object.entries(PRIORITY_LABELS).map(([k,v])=>`<button class="p-chip" data-p="${k}" style="background:${PRIORITY_COLORS[k]}22;color:${PRIORITY_COLORS[k]}" onclick="pickPriority(this,'${k}')">${v}</button>`).join("")}
+    </div>`;
+  if (type==="habit") body += `
+    <input class="input" id="m-emoji" placeholder="Эмодзи (напр. 💪)" />
+    <div class="row">${colorOpts}</div>`;
+  if (type==="goal") body += `<input class="input" id="m-deadline" type="date" />`;
+  if (type==="project") body += `
+    <textarea class="input" id="m-desc" placeholder="Описание" style="height:70px"></textarea>
+    <input class="input" id="m-deadline" type="date" />
+    <div class="row">${colorOpts}</div>`;
+  if (type==="note") body += `
+    <textarea class="input" id="m-body" placeholder="Текст заметки" style="height:100px"></textarea>
+    <div class="row">${noteColorOpts}</div>`;
+
+  const m = document.getElementById("modal");
+  m.style.display = "flex";
+  m.innerHTML = `<div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">${titles[type]}</div>
+    ${body}
+    <div class="row" style="margin-top:4px">
+      <button class="cancel-btn" onclick="closeModal()">Отмена</button>
+      <button class="save-btn" onclick="saveModal('${type}')">Сохранить ✨</button>
+    </div>
+  </div>`;
+  m.onclick = closeModal;
+  // set default priority
+  if (type==="task") { window._priority = "medium"; pickPriority(document.querySelector('[data-p="medium"]'), "medium"); }
+  window._color = null;
+}
+
+function pickPriority(btn, p) {
+  window._priority = p;
+  document.querySelectorAll(".p-chip").forEach(b => {
+    const bp = b.dataset.p;
+    b.style.background = bp===p ? PRIORITY_COLORS[bp] : PRIORITY_COLORS[bp]+"22";
+    b.style.color = bp===p ? "#fff" : PRIORITY_COLORS[bp];
+  });
+}
+function pickColor(btn, c) {
+  window._color = c;
+  document.querySelectorAll(".color-dot").forEach(b => b.style.outline = b.dataset.color===c ? `3px solid ${c}` : "none");
+  document.querySelectorAll(".color-dot").forEach(b => b.style.outlineOffset = "2px");
+}
+function closeModal() { document.getElementById("modal").style.display="none"; }
+
+function saveModal(type) {
+  const id = uid();
+  const title = document.getElementById("m-title")?.value?.trim();
+  const body = document.getElementById("m-body")?.value?.trim();
+  if (type !== "note" && !title) return;
+  if (type === "note" && !title && !body) return;
+
+  if (type==="task") {
+    state.tasks.push({ id, title, date: document.getElementById("m-date")?.value || today(), time: document.getElementById("m-time")?.value || "", priority: window._priority||"medium", done: false });
+    save("tasks", state.tasks);
+  } else if (type==="habit") {
+    state.habits.push({ id, title, emoji: document.getElementById("m-emoji")?.value||"⭐", color: window._color||COLORS.orange, doneOn:[] });
+    save("habits", state.habits);
+  } else if (type==="goal") {
+    state.goals.push({ id, title, deadline: document.getElementById("m-deadline")?.value||"", progress:0 });
+    save("goals", state.goals);
+  } else if (type==="project") {
+    state.projects.push({ id, title, desc: document.getElementById("m-desc")?.value||"", deadline: document.getElementById("m-deadline")?.value||"", color: window._color||COLORS.teal, done:false });
+    save("projects", state.projects);
+  } else if (type==="note") {
+    state.notes.push({ id, title: title||"Без названия", body: body||"", color: window._color||COLORS.yellow, createdAt: Date.now() });
+    save("notes", state.notes);
+  }
+  closeModal(); render();
+}
+
+function bindEvents() {
+  document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+}
+
+// ── INIT ──
+const days = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+const months = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const now = new Date();
+document.getElementById("date-label").textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+
+document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+render();
+</script>
+</body>
+</html>
